@@ -1,27 +1,5 @@
 [
   {
-    "title_es": "La Mesa Compartida: '2 bodegas | 1 experiencia' - El Porvenir de Cafayate y Pausa",
-    "title_en": "The Shared Table: '2 Wineries | 1 Experience' - El Porvenir de Cafayate and Pausa",
-    "date": "2026-08-26",
-    "time": "20:00",
-    "location": "Pausa (Finca El Retiro), El Porvenir de Cafayate, Cafayate",
-    "description_es": "Tercera edición de La Mesa Compartida, una cena colaborativa de seis pasos entre El Porvenir de Cafayate y Pausa, bajo el concepto '2 bodegas | 1 experiencia', con eje en 'Patagonia + Cafayate', maridada con vinos de Bodega Del Fin del Mundo y El Porvenir de Cafayate.",
-    "description_en": "Third edition of The Shared Table, a six-course collaborative dinner by El Porvenir de Cafayate and Pausa, under the concept '2 wineries | 1 experience,' focused on 'Patagonia + Cafayate,' paired with wines from Bodega Del Fin del Mundo and El Porvenir de Cafayate.",
-    "category": "food",
-    "website": "https://mercado.com.ar/agenda/agenda-de-vinos-ferias-cursos-cenas-y-experiencias-para-la-segunda-mitad-de-agosto"
-  },
-  {
-    "title_es": "Cruce Calchaquí",
-    "title_en": "Cruce Calchaquí",
-    "date": "2026-08-29",
-    "time": "",
-    "location": "Tafí del Valle a Cafayate",
-    "description_es": "El evento de resistencia más importante de la región. Carrera de relevos de 126 km en 6 etapas de 21 km cada una, que conecta Tafí del Valle (Tucumán) con Cafayate (Salta) por la Ruta Provincial 307/357 y la Ruta 40. Atraviesa todo el Valle Calchaquí. 29 y 30 de agosto.",
-    "description_en": "The marquee endurance event of the region. A 126k relay race in 6 stages of 21k each, connecting Tafí del Valle (Tucumán) to Cafayate (Salta) via provincial route 307/357 and Ruta 40. Effectively traverses the entire Calchaquí Valley. August 29–30.",
-    "category": "sports",
-    "website": "https://organizacioncalchaqui.com.ar/"
-  },
-  {
     "title_es": "Semana del Turismo: Taller Sinergías de Altura y Astroturismo",
     "title_en": "Tourism Week: High Altitude Synergies and Astro-tourism Workshop",
     "date": "2026-09-25",
@@ -352,5 +330,16 @@
     "description_en": "The 53rd edition of the traditional Calchaquí Valleys festival will take place over three nights with music, folklore, and local traditions, bringing together residents and tourists in downtown Cafayate.",
     "category": "festival",
     "website": "https://www.radiocafayate.com/?p=77022"
+  },
+  {
+    "title_es": "Serenata a Cafayate 2027 - 53ª Edición",
+    "title_en": "Serenata a Cafayate 2027 - 53rd Edition",
+    "date": "2027-02-25",
+    "time": "",
+    "location": "Escenario Payo Solá, Bodega Encantada, Cafayate",
+    "description_es": "La 53ª edición de la tradicional Serenata a Cafayate se realizará durante tres noches, los días 25, 26 y 27 de febrero de 2027, con música folklórica y la participación de artistas destacados en el escenario Payo Solá.",
+    "description_en": "The 53rd edition of the traditional Serenata a Cafayate festival will take place over three nights, February 25-27, 2027, featuring folk music and notable artists at the Payo Solá stage.",
+    "category": "music",
+    "website": ""
   }
 ]
