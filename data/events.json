@@ -341,5 +341,27 @@
     "description_en": "The 53rd edition of the traditional Serenata a Cafayate festival will take place over three nights, February 25-27, 2027, featuring folk music and notable artists at the Payo Solá stage.",
     "category": "music",
     "website": ""
+  },
+  {
+    "title_es": "Serenata a Cafayate 2027 - Noche 2 (26 de febrero)",
+    "title_en": "Serenata a Cafayate 2027 - Night 2 (February 26)",
+    "date": "2027-02-26",
+    "time": "",
+    "location": "Escenario Payo Solá, Bodega Encantada, Cafayate",
+    "description_es": "Segunda noche de la 61ª edición del festival folklórico Serenata a Cafayate, que se extiende del 25 al 27 de febrero de 2027, combinando música, tradiciones, cultura y vino en los Valles Calchaquíes.",
+    "description_en": "Second night of the 61st edition of the Serenata a Cafayate folk festival, running from February 25 to 27, 2027, combining music, tradition, culture and wine in the Calchaquí Valleys.",
+    "category": "music",
+    "website": ""
+  },
+  {
+    "title_es": "Serenata a Cafayate 2027 - Noche 3 (27 de febrero)",
+    "title_en": "Serenata a Cafayate 2027 - Night 3 (February 27)",
+    "date": "2027-02-27",
+    "time": "",
+    "location": "Escenario Payo Solá, Bodega Encantada, Cafayate",
+    "description_es": "Tercera y última noche de la 61ª edición del festival folklórico Serenata a Cafayate, con la tradicional actuación del Chaqueño Palavecino que se extiende hasta la madrugada, cerrando la fiesta de los Valles Calchaquíes.",
+    "description_en": "Third and final night of the 61st edition of the Serenata a Cafayate folk festival, featuring the traditional performance by Chaqueño Palavecino extending into the early morning, closing out the Calchaquí Valleys celebration.",
+    "category": "music",
+    "website": ""
   }
 ]
