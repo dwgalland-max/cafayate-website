@@ -184,7 +184,7 @@ function normalizeTitle(s) {
 }
 
 function deduplicateEvents(existing, newEvents) {
-  // Three checks against existing events:
+  // Four checks against existing events:
   //   1. exact (date|title) match
   //   2. specific-venue + same-date (catches different titles for the same
   //      event — e.g. 'Literary Gathering' vs 'The Chest of Letters' at the
@@ -192,10 +192,21 @@ function deduplicateEvents(existing, newEvents) {
   //      name, since 'Cafayate' alone isn't specific enough.
   //   3. normalized-title within 30 days (catches multi-day events the scraper
   //      surfaces once per day with slightly different titles).
+  //   4. same-year token + normalized-title — catches annual festivals the
+  //      scraper tries to re-extract at a wrong date (e.g. Serenata a Cafayate
+  //      2027 is Feb 25-27, but the scraper hallucinated a Jan 7 "61st edition"
+  //      from stale search results). ±30d wasn't enough; here we reject any
+  //      new event whose title carries the same 4-digit year as an existing
+  //      entry with the same normalized title, regardless of how far apart
+  //      the dates are.
   const titleRaw = (e) => (e.title_en || '').toLowerCase().trim();
   const exactKey = (e) => `${e.date}|${titleRaw(e)}`;
   const venueKey = (e) => `${e.date}|${(e.location || '').toLowerCase().trim()}`;
   const isSpecificVenue = (loc) => !!(loc && (loc.includes(',') || loc.length > 14));
+  const extractYear = (title) => {
+    const m = (title || '').match(/\b(20[2-9]\d)\b/);
+    return m ? m[1] : null;
+  };
 
   const existingExact = new Set(existing.map(exactKey));
   const existingVenue = new Set(
@@ -207,6 +218,12 @@ function deduplicateEvents(existing, newEvents) {
     if (!t) return;
     if (!existingByNorm[t]) existingByNorm[t] = [];
     existingByNorm[t].push(new Date(e.date).getTime());
+  });
+  const existingByYearToken = new Set();
+  existing.forEach(e => {
+    const t = normalizeTitle(e.title_en);
+    const y = extractYear(e.title_en);
+    if (t && y) existingByYearToken.add(`${y}|${t}`);
   });
 
   const FUZZY_WINDOW_MS = 30 * 86400000; // ±30 days
@@ -223,6 +240,10 @@ function deduplicateEvents(existing, newEvents) {
         if (Math.abs(candidate - d) <= FUZZY_WINDOW_MS) return false;
       }
     }
+
+    const y = extractYear(e.title_en);
+    if (y && t && existingByYearToken.has(`${y}|${t}`)) return false;
+
     return true;
   });
 }
@@ -302,6 +323,14 @@ INSTRUCTIONS:
   field is used server-side to verify your date math; if your "date" and
   "source_day_of_week" disagree, the event is dropped.
 - If no new events are found, return an empty array
+- SOURCE QUOTE — for every event you extract, include a verbatim substring
+  of at least 30 characters, copied EXACTLY from the search results or page
+  content above, that mentions this specific event (its title, date, or venue).
+  No paraphrasing, no translation, no invention — copy the characters as they
+  appear in the source. This quote will be verified server-side against the
+  source text; any event whose quote cannot be matched will be DROPPED. If
+  you cannot find a verbatim substring that supports the event, do not
+  extract it.
 
 Return ONLY a valid JSON array (no markdown, no explanation) with objects in this exact format:
 [
@@ -315,7 +344,8 @@ Return ONLY a valid JSON array (no markdown, no explanation) with objects in thi
     "description_en": "...",
     "category": "...",
     "website": "...",
-    "source_day_of_week": ""
+    "source_day_of_week": "",
+    "source_quote": "..."
   }
 ]
 
@@ -341,14 +371,45 @@ Return [] if no new events found.`;
     const events = JSON.parse(jsonStr);
     if (!Array.isArray(events)) return [];
 
+    // Build a normalized haystack of all source text (search snippets +
+    // fetched pages) so we can verify each event's source_quote actually
+    // came from the input. Lowercased, HTML entities stripped, punctuation
+    // reduced to spaces, whitespace collapsed; matching is a simple substring
+    // check. The forgiveness is deliberate: real quotes can differ from the
+    // haystack in encoding or punctuation, but a 30+ char content substring
+    // is still very hard to fake.
+    const normalize = (s) => (s || '')
+      .toLowerCase()
+      .replace(/&[a-z]+;/g, ' ')
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const haystack = normalize(searchContext + ' ' + pagesContext);
+
     // Day-of-week sanity check: if Claude said the source mentioned a specific
     // day (e.g. "Saturday the 24th"), confirm the assigned date actually falls
     // on that day. Catches LLM date-math errors like "June 24" labelled as a
     // Saturday when it's actually a Wednesday — the failure mode that gave us
     // the phantom Honey Fair entry.
     const DAY_NAMES = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const MIN_QUOTE_CHARS = 30;
     const validated = events.filter(e => {
       if (!e.title_es || !e.title_en || !e.date || !e.location) return false;
+
+      // Source-quote verification: Claude must cite a 30+ char verbatim substring
+      // from the input. Server verifies against the normalized haystack. Catches
+      // whole-cloth hallucinations like the phantom "Serenata Joven" entry that
+      // had no backing source text at all.
+      const quote = normalize(e.source_quote);
+      if (quote.length < MIN_QUOTE_CHARS) {
+        console.warn(`[scrape] DROPPED '${e.title_en}' (${e.date}): source_quote too short (${quote.length} chars, need ${MIN_QUOTE_CHARS})`);
+        return false;
+      }
+      if (!haystack.includes(quote)) {
+        console.warn(`[scrape] DROPPED '${e.title_en}' (${e.date}): source_quote not found in search/page content — likely hallucinated`);
+        return false;
+      }
+
       const claimedDay = (e.source_day_of_week || '').toLowerCase().trim();
       if (!claimedDay) return true; // no day asserted by source -> nothing to check
       if (!DAY_NAMES.includes(claimedDay)) {
@@ -364,9 +425,9 @@ Return [] if no new events found.`;
       return true;
     });
 
-    // Strip the verification field before returning — it's not persisted.
+    // Strip verification fields before returning — they're not persisted.
     return validated.map(e => {
-      const { source_day_of_week, ...rest } = e;
+      const { source_day_of_week, source_quote, ...rest } = e;
       return rest;
     });
   } catch (e) {
